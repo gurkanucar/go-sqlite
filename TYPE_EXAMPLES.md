@@ -49,18 +49,6 @@ curl -X POST http://localhost:3000/api/v1/kv \
 
 ## Array Types
 
-### Generic Array (Mixed Types)
-Allows different types in the same array.
-```bash
-curl -X POST http://localhost:3000/api/v1/kv \
-  -H "Content-Type: application/json" \
-  -d '{
-    "key": "mixed_data",
-    "value": ["text", 123, true, 45.67, null],
-    "type": "array"
-  }'
-```
-
 ### Integer Array
 Only integers allowed. Type-safe validation.
 ```bash
@@ -132,7 +120,6 @@ The API validates types strictly:
 | `int` | Whole numbers | Decimals, strings |
 | `double` | Numbers (int or float) | Strings, booleans |
 | `boolean` | true/false only | 1/0, "true"/"false" |
-| `array` | Any mixed array | Non-arrays |
 | `int_array` | Integer arrays only | Mixed type arrays |
 | `double_array` | Number arrays only | String/bool arrays |
 | `string_array` | String arrays only | Number/bool arrays |
@@ -207,11 +194,6 @@ Values are returned with their original type:
 - Permission matrices
 - Feature flag sets
 - Binary settings
-
-### array (generic)
-- When types need to mix
-- Legacy data
-- Flexible configurations
 
 ### json
 - Complex configurations

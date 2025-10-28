@@ -131,17 +131,7 @@ curl -s -X POST $BASE_URL \
   }' | jq .
 echo -e "\n"
 
-echo "5. Store ARRAY values (generic/mixed)"
-curl -s -X POST $BASE_URL \
-  -H "Content-Type: application/json" \
-  -d '{
-    "key": "mixed_array",
-    "value": ["text", 123, true, 45.67],
-    "type": "array"
-  }' | jq .
-echo -e "\n"
-
-echo "5b. Store INT_ARRAY values"
+echo "5. Store INT_ARRAY values"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
@@ -160,7 +150,7 @@ curl -s -X POST $BASE_URL \
   }' | jq .
 echo -e "\n"
 
-echo "5c. Store DOUBLE_ARRAY values"
+echo "5b. Store DOUBLE_ARRAY values"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
@@ -188,7 +178,7 @@ curl -s -X POST $BASE_URL \
   }' | jq .
 echo -e "\n"
 
-echo "5d. Store STRING_ARRAY values"
+echo "5c. Store STRING_ARRAY values"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
@@ -216,7 +206,7 @@ curl -s -X POST $BASE_URL \
   }' | jq .
 echo -e "\n"
 
-echo "5e. Store BOOL_ARRAY values"
+echo "5d. Store BOOL_ARRAY values"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{

@@ -64,7 +64,6 @@ The server will start on `http://localhost:3000`
 - **json** - JSON objects
 
 ### Array Types
-- **array** - Generic array (mixed types)
 - **int_array** - Array of integers only
 - **double_array** - Array of doubles/floats only
 - **string_array** - Array of strings only

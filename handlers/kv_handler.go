@@ -90,7 +90,6 @@ func SetValue(c *fiber.Ctx) error {
 		models.TypeInt:         true,
 		models.TypeDouble:      true,
 		models.TypeBoolean:     true,
-		models.TypeArray:       true,
 		models.TypeIntArray:    true,
 		models.TypeDoubleArray: true,
 		models.TypeStringArray: true,
@@ -100,7 +99,7 @@ func SetValue(c *fiber.Ctx) error {
 
 	if !validTypes[req.Type] {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Invalid type. Must be one of: string, int, double, boolean, array, int_array, double_array, string_array, bool_array, json",
+			"error": "Invalid type. Must be one of: string, int, double, boolean, int_array, double_array, string_array, bool_array, json",
 		})
 	}
 
@@ -156,20 +155,6 @@ func SetValue(c *fiber.Ctx) error {
 			})
 		}
 		valueBytes, _ := json.Marshal(req.Value)
-		valueStr = string(valueBytes)
-	case models.TypeArray:
-		// Validate generic array (mixed types)
-		if _, ok := req.Value.([]interface{}); !ok {
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-				"error": "Value must be an array for type 'array'",
-			})
-		}
-		valueBytes, err := json.Marshal(req.Value)
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-				"error": "Invalid array format",
-			})
-		}
 		valueStr = string(valueBytes)
 	case models.TypeIntArray:
 		// Validate int array

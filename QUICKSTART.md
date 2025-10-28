@@ -51,11 +51,6 @@ curl -X POST http://localhost:3000/api/v1/kv \
 
 ### 4. Store Arrays
 ```bash
-# Generic array (mixed types)
-curl -X POST http://localhost:3000/api/v1/kv \
-  -H "Content-Type: application/json" \
-  -d '{"key": "mixed", "value": ["text", 123, true], "type": "array"}'
-
 # Integer array
 curl -X POST http://localhost:3000/api/v1/kv \
   -H "Content-Type: application/json" \

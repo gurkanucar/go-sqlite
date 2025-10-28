@@ -15,7 +15,6 @@ const (
 	TypeInt         ValueType = "int"
 	TypeDouble      ValueType = "double"
 	TypeBoolean     ValueType = "boolean"
-	TypeArray       ValueType = "array"       // Generic array (mixed types)
 	TypeIntArray    ValueType = "int_array"    // Array of integers
 	TypeDoubleArray ValueType = "double_array" // Array of doubles
 	TypeStringArray ValueType = "string_array" // Array of strings
@@ -66,10 +65,6 @@ func (kv *KeyValue) ParseValue() (interface{}, error) {
 		return val, err
 	case TypeBoolean:
 		var val bool
-		err := json.Unmarshal([]byte(kv.Value), &val)
-		return val, err
-	case TypeArray:
-		var val []interface{}
 		err := json.Unmarshal([]byte(kv.Value), &val)
 		return val, err
 	case TypeIntArray:
