@@ -14,7 +14,7 @@ var DB *gorm.DB
 func Connect() {
 	var err error
 
-	DB, err = gorm.Open(sqlite.Open("app.db?_journal_mode=WAL"), &gorm.Config{
+	DB, err = gorm.Open(sqlite.Open("app.db?_journal_mode=WAL&_synchronous=NORMAL&busy_timeout=5000&cache_size=-16000"), &gorm.Config{
 		Logger: logger.Default.LogMode(logger.Info),
 	})
 
