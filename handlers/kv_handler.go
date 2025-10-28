@@ -86,16 +86,21 @@ func SetValue(c *fiber.Ctx) error {
 
 	// Validate type
 	validTypes := map[models.ValueType]bool{
-		models.TypeString:  true,
-		models.TypeInt:     true,
-		models.TypeBoolean: true,
-		models.TypeArray:   true,
-		models.TypeJSON:    true,
+		models.TypeString:      true,
+		models.TypeInt:         true,
+		models.TypeDouble:      true,
+		models.TypeBoolean:     true,
+		models.TypeArray:       true,
+		models.TypeIntArray:    true,
+		models.TypeDoubleArray: true,
+		models.TypeStringArray: true,
+		models.TypeBoolArray:   true,
+		models.TypeJSON:        true,
 	}
 
 	if !validTypes[req.Type] {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Invalid type. Must be one of: string, int, boolean, array, json",
+			"error": "Invalid type. Must be one of: string, int, double, boolean, array, int_array, double_array, string_array, bool_array, json",
 		})
 	}
 
@@ -128,6 +133,21 @@ func SetValue(c *fiber.Ctx) error {
 		}
 		valueBytes, _ := json.Marshal(intVal)
 		valueStr = string(valueBytes)
+	case models.TypeDouble:
+		// Validate and convert double/float
+		var doubleVal float64
+		switch v := req.Value.(type) {
+		case float64:
+			doubleVal = v
+		case int:
+			doubleVal = float64(v)
+		default:
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": "Value must be a number for type 'double'",
+			})
+		}
+		valueBytes, _ := json.Marshal(doubleVal)
+		valueStr = string(valueBytes)
 	case models.TypeBoolean:
 		// Validate boolean
 		if _, ok := req.Value.(bool); !ok {
@@ -138,7 +158,7 @@ func SetValue(c *fiber.Ctx) error {
 		valueBytes, _ := json.Marshal(req.Value)
 		valueStr = string(valueBytes)
 	case models.TypeArray:
-		// Validate array
+		// Validate generic array (mixed types)
 		if _, ok := req.Value.([]interface{}); !ok {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"error": "Value must be an array for type 'array'",
@@ -150,6 +170,92 @@ func SetValue(c *fiber.Ctx) error {
 				"error": "Invalid array format",
 			})
 		}
+		valueStr = string(valueBytes)
+	case models.TypeIntArray:
+		// Validate int array
+		arr, ok := req.Value.([]interface{})
+		if !ok {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": "Value must be an array for type 'int_array'",
+			})
+		}
+		intArr := make([]int, len(arr))
+		for i, v := range arr {
+			switch num := v.(type) {
+			case float64:
+				intArr[i] = int(num)
+			case int:
+				intArr[i] = num
+			default:
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+					"error": fmt.Sprintf("All elements must be integers for type 'int_array', found %T at index %d", v, i),
+				})
+			}
+		}
+		valueBytes, _ := json.Marshal(intArr)
+		valueStr = string(valueBytes)
+	case models.TypeDoubleArray:
+		// Validate double array
+		arr, ok := req.Value.([]interface{})
+		if !ok {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": "Value must be an array for type 'double_array'",
+			})
+		}
+		doubleArr := make([]float64, len(arr))
+		for i, v := range arr {
+			switch num := v.(type) {
+			case float64:
+				doubleArr[i] = num
+			case int:
+				doubleArr[i] = float64(num)
+			default:
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+					"error": fmt.Sprintf("All elements must be numbers for type 'double_array', found %T at index %d", v, i),
+				})
+			}
+		}
+		valueBytes, _ := json.Marshal(doubleArr)
+		valueStr = string(valueBytes)
+	case models.TypeStringArray:
+		// Validate string array
+		arr, ok := req.Value.([]interface{})
+		if !ok {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": "Value must be an array for type 'string_array'",
+			})
+		}
+		strArr := make([]string, len(arr))
+		for i, v := range arr {
+			str, ok := v.(string)
+			if !ok {
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+					"error": fmt.Sprintf("All elements must be strings for type 'string_array', found %T at index %d", v, i),
+				})
+			}
+			strArr[i] = str
+		}
+		valueBytes, _ := json.Marshal(strArr)
+		valueStr = string(valueBytes)
+	case models.TypeBoolArray:
+		// Validate bool array
+		arr, ok := req.Value.([]interface{})
+		if !ok {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": "Value must be an array for type 'bool_array'",
+			})
+		}
+		boolArr := make([]bool, len(arr))
+		for i, v := range arr {
+			b, ok := v.(bool)
+			if !ok {
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+					"error": fmt.Sprintf("All elements must be booleans for type 'bool_array', found %T at index %d", v, i),
+				})
+			}
+			boolArr[i] = b
+		}
+		valueBytes, _ := json.Marshal(boolArr)
 		valueStr = string(valueBytes)
 	case models.TypeJSON:
 		// Validate JSON object

@@ -56,11 +56,19 @@ The server will start on `http://localhost:3000`
 
 ## Supported Data Types
 
+### Basic Types
 - **string** - Text values
 - **int** - Integer numbers
+- **double** - Floating-point numbers
 - **boolean** - True/false values
-- **array** - JSON arrays
 - **json** - JSON objects
+
+### Array Types
+- **array** - Generic array (mixed types)
+- **int_array** - Array of integers only
+- **double_array** - Array of doubles/floats only
+- **string_array** - Array of strings only
+- **bool_array** - Array of booleans only
 
 ## Groups
 

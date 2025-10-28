@@ -35,6 +35,13 @@ curl -X POST http://localhost:3000/api/v1/kv \
   -d '{"key": "age", "value": 30, "type": "int"}'
 ```
 
+### 2b. Store a Double
+```bash
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "price", "value": 19.99, "type": "double"}'
+```
+
 ### 3. Store a Boolean
 ```bash
 curl -X POST http://localhost:3000/api/v1/kv \
@@ -42,11 +49,32 @@ curl -X POST http://localhost:3000/api/v1/kv \
   -d '{"key": "active", "value": true, "type": "boolean"}'
 ```
 
-### 4. Store an Array
+### 4. Store Arrays
 ```bash
+# Generic array (mixed types)
 curl -X POST http://localhost:3000/api/v1/kv \
   -H "Content-Type: application/json" \
-  -d '{"key": "tags", "value": ["go", "fiber", "sqlite"], "type": "array"}'
+  -d '{"key": "mixed", "value": ["text", 123, true], "type": "array"}'
+
+# Integer array
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "ids", "value": [1, 2, 3, 4], "type": "int_array"}'
+
+# Double array
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "prices", "value": [9.99, 19.99, 29.99], "type": "double_array"}'
+
+# String array
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "tags", "value": ["go", "fiber", "sqlite"], "type": "string_array"}'
+
+# Boolean array
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "flags", "value": [true, false, true], "type": "bool_array"}'
 ```
 
 ### 5. Store JSON

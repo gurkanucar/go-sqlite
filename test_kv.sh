@@ -75,6 +75,34 @@ curl -s -X POST $BASE_URL \
   }' | jq .
 echo -e "\n"
 
+echo "3b. Store DOUBLE values"
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "pi",
+    "value": 3.14159,
+    "type": "double"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "temperature",
+    "value": 98.6,
+    "type": "double"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "price",
+    "value": 19.99,
+    "type": "double"
+  }' | jq .
+echo -e "\n"
+
 echo "4. Store BOOLEAN values"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
@@ -103,13 +131,70 @@ curl -s -X POST $BASE_URL \
   }' | jq .
 echo -e "\n"
 
-echo "5. Store ARRAY values"
+echo "5. Store ARRAY values (generic/mixed)"
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "mixed_array",
+    "value": ["text", 123, true, 45.67],
+    "type": "array"
+  }' | jq .
+echo -e "\n"
+
+echo "5b. Store INT_ARRAY values"
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "user_ids",
+    "value": [101, 102, 103, 104, 105],
+    "type": "int_array"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "ports",
+    "value": [8080, 8081, 8082, 9000],
+    "type": "int_array"
+  }' | jq .
+echo -e "\n"
+
+echo "5c. Store DOUBLE_ARRAY values"
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "temperatures",
+    "value": [98.6, 100.4, 99.1, 97.8],
+    "type": "double_array"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "prices",
+    "value": [19.99, 29.99, 9.95, 199.00],
+    "type": "double_array"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "coordinates",
+    "value": [40.7128, -74.0060, 51.5074, -0.1278],
+    "type": "double_array"
+  }' | jq .
+echo -e "\n"
+
+echo "5d. Store STRING_ARRAY values"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
     "key": "tags",
-    "value": ["golang", "fiber", "sqlite"],
-    "type": "array"
+    "value": ["golang", "fiber", "sqlite", "rest-api"],
+    "type": "string_array"
   }' | jq .
 echo -e "\n"
 
@@ -118,25 +203,35 @@ curl -s -X POST $BASE_URL \
   -d '{
     "key": "allowed_ips",
     "value": ["192.168.1.1", "10.0.0.1", "172.16.0.1"],
-    "type": "array"
+    "type": "string_array"
   }' | jq .
 echo -e "\n"
 
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
-    "key": "ports",
-    "value": [8080, 8081, 8082],
-    "type": "array"
+    "key": "usernames",
+    "value": ["admin", "user1", "moderator", "guest"],
+    "type": "string_array"
+  }' | jq .
+echo -e "\n"
+
+echo "5e. Store BOOL_ARRAY values"
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "feature_flags",
+    "value": [true, false, true, true, false],
+    "type": "bool_array"
   }' | jq .
 echo -e "\n"
 
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
-    "key": "features",
-    "value": [true, false, true, true],
-    "type": "array"
+    "key": "permissions",
+    "value": [true, true, false, false, true],
+    "type": "bool_array"
   }' | jq .
 echo -e "\n"
 
@@ -242,7 +337,7 @@ echo "GROUP OPERATIONS - DATABASE GROUP"
 echo "========================================="
 echo ""
 
-echo "14. Store complete database configuration (all data types)"
+echo "14. Store complete database configuration (ALL data types)"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
@@ -266,6 +361,16 @@ echo -e "\n"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
+    "key": "timeout",
+    "value": 30.5,
+    "type": "double",
+    "group": "database"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
     "key": "ssl_enabled",
     "value": true,
     "type": "boolean",
@@ -278,7 +383,37 @@ curl -s -X POST $BASE_URL \
   -d '{
     "key": "pool_sizes",
     "value": [10, 20, 50],
-    "type": "array",
+    "type": "int_array",
+    "group": "database"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "retry_delays",
+    "value": [0.5, 1.0, 2.0, 5.0],
+    "type": "double_array",
+    "group": "database"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "replica_hosts",
+    "value": ["replica1.db", "replica2.db", "replica3.db"],
+    "type": "string_array",
+    "group": "database"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "replica_status",
+    "value": [true, true, false],
+    "type": "bool_array",
     "group": "database"
   }' | jq .
 echo -e "\n"
@@ -302,7 +437,7 @@ echo "GROUP OPERATIONS - REDIS GROUP"
 echo "========================================="
 echo ""
 
-echo "15. Store complete Redis configuration (all data types)"
+echo "15. Store complete Redis configuration (ALL data types)"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
@@ -326,6 +461,16 @@ echo -e "\n"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
+    "key": "memory_limit_gb",
+    "value": 2.5,
+    "type": "double",
+    "group": "redis"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
     "key": "cluster_mode",
     "value": false,
     "type": "boolean",
@@ -336,9 +481,39 @@ echo -e "\n"
 curl -s -X POST $BASE_URL \
   -H "Content-Type: application/json" \
   -d '{
+    "key": "db_numbers",
+    "value": [0, 1, 2, 3],
+    "type": "int_array",
+    "group": "redis"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "eviction_thresholds",
+    "value": [0.75, 0.85, 0.95],
+    "type": "double_array",
+    "group": "redis"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
     "key": "cluster_nodes",
     "value": ["node1:6379", "node2:6379", "node3:6379"],
-    "type": "array",
+    "type": "string_array",
+    "group": "redis"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "node_status",
+    "value": [true, true, false],
+    "type": "bool_array",
     "group": "redis"
   }' | jq .
 echo -e "\n"
@@ -492,4 +667,5 @@ echo -e "\n"
 echo "========================================="
 echo "Tests completed!"
 echo "========================================="
+
 

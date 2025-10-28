@@ -22,11 +22,20 @@ Responses only include essential fields:
 **Removed fields:** `id`, `created_at`, `updated_at`
 
 ### ✅ Multi-Type Support
+
+**Basic Types:**
 - **string** - Text values
 - **int** - Integer numbers  
+- **double** - Floating-point numbers
 - **boolean** - True/false values
-- **array** - JSON arrays
 - **json** - JSON objects
+
+**Array Types:**
+- **array** - Generic array (mixed types)
+- **int_array** - Array of integers only
+- **double_array** - Array of doubles/floats only
+- **string_array** - Array of strings only
+- **bool_array** - Array of booleans only
 
 ### ✅ WAL Mode
 - SQLite Write-Ahead Logging enabled
