@@ -20,13 +20,14 @@ const (
 
 // KeyValue represents a key-value pair in the database
 type KeyValue struct {
-	ID        uint           `gorm:"primarykey" json:"id"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
+	ID        uint           `gorm:"primarykey" json:"-"`
+	CreatedAt time.Time      `json:"-"`
+	UpdatedAt time.Time      `json:"-"`
 	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
-	Key       string         `json:"key" gorm:"uniqueIndex;not null"`
+	Key       string         `json:"key" gorm:"uniqueIndex:idx_key_group;not null"`
 	Value     string         `json:"value" gorm:"type:text"`
 	Type      ValueType      `json:"type" gorm:"not null"`
+	Group     string         `json:"group" gorm:"uniqueIndex:idx_key_group;index;default:default"`
 }
 
 // SetKeyValueRequest represents the request body for setting a key-value pair
@@ -34,16 +35,15 @@ type SetKeyValueRequest struct {
 	Key   string      `json:"key" validate:"required"`
 	Value interface{} `json:"value" validate:"required"`
 	Type  ValueType   `json:"type" validate:"required"`
+	Group string      `json:"group"`
 }
 
 // KeyValueResponse represents the response with parsed value
 type KeyValueResponse struct {
-	ID        uint        `json:"id"`
-	CreatedAt time.Time   `json:"created_at"`
-	UpdatedAt time.Time   `json:"updated_at"`
-	Key       string      `json:"key"`
-	Value     interface{} `json:"value"`
-	Type      ValueType   `json:"type"`
+	Key   string      `json:"key"`
+	Value interface{} `json:"value"`
+	Type  ValueType   `json:"type"`
+	Group string      `json:"group"`
 }
 
 // ParseValue converts the stored string value to its actual type
@@ -80,11 +80,9 @@ func (kv *KeyValue) ToResponse() (*KeyValueResponse, error) {
 	}
 
 	return &KeyValueResponse{
-		ID:        kv.ID,
-		CreatedAt: kv.CreatedAt,
-		UpdatedAt: kv.UpdatedAt,
-		Key:       kv.Key,
-		Value:     parsedValue,
-		Type:      kv.Type,
+		Key:   kv.Key,
+		Value: parsedValue,
+		Type:  kv.Type,
+		Group: kv.Group,
 	}, nil
 }

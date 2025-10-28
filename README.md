@@ -62,6 +62,10 @@ The server will start on `http://localhost:3000`
 - **array** - JSON arrays
 - **json** - JSON objects
 
+## Groups
+
+Keys can be organized into **groups** for better organization. Each key belongs to a group (defaults to "default" if not specified). The same key can exist in different groups, allowing for namespace isolation.
+
 ## API Endpoints
 
 ### Health Check
@@ -73,16 +77,38 @@ GET /health
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/v1/kv/` | Get all key-value pairs |
-| GET | `/api/v1/kv/keys` | List all keys (without values) |
-| GET | `/api/v1/kv/:key` | Get value by key |
-| POST | `/api/v1/kv/` | Set/Create key-value pair |
+| GET | `/api/v1/kv/` | Get all key-value pairs (supports `?group=` filter) |
+| GET | `/api/v1/kv/keys` | List all keys (supports `?group=` filter) |
+| GET | `/api/v1/kv/:key` | Get value by key (supports `?group=` filter) |
+| POST | `/api/v1/kv/` | Set/Create key-value pair (optional `group` field) |
 | PUT | `/api/v1/kv/:key` | Update key-value pair |
-| DELETE | `/api/v1/kv/:key` | Delete key-value pair |
+| DELETE | `/api/v1/kv/:key` | Delete key-value pair (supports `?group=` filter) |
+
+### Group Operations
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/groups/` | List all group names |
+| GET | `/api/v1/groups/:group` | Get all key-value pairs in a group |
+| DELETE | `/api/v1/groups/:group` | Delete all keys in a group |
+
+## Response Format
+
+All responses now return only the essential fields:
+```json
+{
+  "key": "mykey",
+  "value": "myvalue",
+  "type": "string",
+  "group": "default"
+}
+```
+
+No `id`, `created_at`, or `updated_at` fields are included in responses.
 
 ## Example Requests
 
-### Store a String
+### Store a String (Default Group)
 ```bash
 curl -X POST http://localhost:3000/api/v1/kv \
   -H "Content-Type: application/json" \
@@ -90,6 +116,18 @@ curl -X POST http://localhost:3000/api/v1/kv \
     "key": "username",
     "value": "john_doe",
     "type": "string"
+  }'
+```
+
+### Store a String in a Specific Group
+```bash
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "db_host",
+    "value": "localhost",
+    "type": "string",
+    "group": "database"
   }'
 ```
 
@@ -173,6 +211,59 @@ curl -X POST http://localhost:3000/api/v1/kv \
 ### Delete a Key
 ```bash
 curl -X DELETE http://localhost:3000/api/v1/kv/username
+```
+
+### Working with Groups
+
+#### List All Groups
+```bash
+curl http://localhost:3000/api/v1/groups/
+```
+
+#### Get All Keys in a Group
+```bash
+curl http://localhost:3000/api/v1/groups/database
+```
+
+#### Filter Keys by Group
+```bash
+# Get all keys in "database" group
+curl http://localhost:3000/api/v1/kv/?group=database
+
+# Get specific key in "database" group
+curl http://localhost:3000/api/v1/kv/db_host?group=database
+
+# List keys in "database" group
+curl http://localhost:3000/api/v1/kv/keys?group=database
+```
+
+#### Delete Entire Group
+```bash
+curl -X DELETE http://localhost:3000/api/v1/groups/database
+```
+
+### Example: Organizing Configuration by Groups
+
+```bash
+# Database configuration
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "host", "value": "localhost", "type": "string", "group": "database"}'
+
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "port", "value": 5432, "type": "int", "group": "database"}'
+
+# Redis configuration
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "host", "value": "redis-server", "type": "string", "group": "redis"}'
+
+curl -X POST http://localhost:3000/api/v1/kv \
+  -H "Content-Type: application/json" \
+  -d '{"key": "port", "value": 6379, "type": "int", "group": "redis"}'
+
+# Now you can have the same key "host" and "port" in different groups!
 ```
 
 ## Database

@@ -102,6 +102,70 @@ curl -s $BASE_URL/username | jq .
 echo -e "\n"
 
 echo "========================================="
+echo "GROUP OPERATIONS"
+echo "========================================="
+echo ""
+
+echo "13. Store keys in different groups"
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "host",
+    "value": "localhost",
+    "type": "string",
+    "group": "database"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "port",
+    "value": 5432,
+    "type": "int",
+    "group": "database"
+  }' | jq .
+echo -e "\n"
+
+curl -s -X POST $BASE_URL \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "host",
+    "value": "redis-server",
+    "type": "string",
+    "group": "redis"
+  }' | jq .
+echo -e "\n"
+
+echo "14. List all groups"
+curl -s http://localhost:3000/api/v1/groups/ | jq .
+echo -e "\n"
+
+echo "15. Get all keys in 'database' group"
+curl -s http://localhost:3000/api/v1/groups/database | jq .
+echo -e "\n"
+
+echo "16. Get all keys in 'redis' group"
+curl -s http://localhost:3000/api/v1/groups/redis | jq .
+echo -e "\n"
+
+echo "17. Filter keys by group (using query param)"
+curl -s "$BASE_URL/?group=database" | jq .
+echo -e "\n"
+
+echo "18. Get specific key in specific group"
+curl -s "$BASE_URL/host?group=database" | jq .
+echo -e "\n"
+
+echo "19. Delete entire 'redis' group"
+curl -s -X DELETE http://localhost:3000/api/v1/groups/redis | jq .
+echo -e "\n"
+
+echo "20. Verify redis group is deleted"
+curl -s http://localhost:3000/api/v1/groups/redis | jq .
+echo -e "\n"
+
+echo "========================================="
 echo "Tests completed!"
 echo "========================================="
 
