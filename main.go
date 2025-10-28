@@ -17,14 +17,14 @@ func main() {
 	database.Connect()
 
 	// Auto-migrate models
-	if err := database.DB.AutoMigrate(&models.User{}); err != nil {
+	if err := database.DB.AutoMigrate(&models.KeyValue{}); err != nil {
 		log.Fatal("Failed to migrate database:", err)
 	}
 	log.Println("Database migration completed")
 
 	// Create Fiber app
 	app := fiber.New(fiber.Config{
-		AppName: "SQLite Go API",
+		AppName: "SQLite Key-Value Store API",
 		ErrorHandler: func(c *fiber.Ctx, err error) error {
 			code := fiber.StatusInternalServerError
 			if e, ok := err.(*fiber.Error); ok {

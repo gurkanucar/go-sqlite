@@ -11,19 +11,20 @@ func SetupRoutes(app *fiber.App) {
 	// API v1 routes
 	api := app.Group("/api/v1")
 
-	// User routes
-	users := api.Group("/users")
-	users.Get("/", handlers.GetUsers)
-	users.Get("/:id", handlers.GetUser)
-	users.Post("/", handlers.CreateUser)
-	users.Put("/:id", handlers.UpdateUser)
-	users.Delete("/:id", handlers.DeleteUser)
+	// Key-Value routes
+	kv := api.Group("/kv")
+	kv.Get("/", handlers.GetAllKeys)       // Get all key-value pairs
+	kv.Get("/keys", handlers.ListKeys)     // List all keys (without values)
+	kv.Get("/:key", handlers.GetValue)     // Get value by key
+	kv.Post("/", handlers.SetValue)        // Set/Update key-value pair
+	kv.Put("/:key", handlers.SetValue)     // Alternative: Update by key in URL
+	kv.Delete("/:key", handlers.DeleteKey) // Delete key-value pair
 
 	// Health check route
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
 			"status":  "ok",
-			"message": "Server is running",
+			"message": "Key-Value Store Server is running",
 		})
 	})
 }
