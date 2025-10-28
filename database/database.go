@@ -14,7 +14,7 @@ var DB *gorm.DB
 func Connect() {
 	var err error
 
-	DB, err = gorm.Open(sqlite.Open("app.db"), &gorm.Config{
+	DB, err = gorm.Open(sqlite.Open("app.db?_journal_mode=WAL"), &gorm.Config{
 		Logger: logger.Default.LogMode(logger.Info),
 	})
 
@@ -23,4 +23,5 @@ func Connect() {
 	}
 
 	log.Println("Database connection established")
+	log.Println("WAL mode enabled for SQLite")
 }
